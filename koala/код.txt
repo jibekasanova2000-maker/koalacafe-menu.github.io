@@ -1,0 +1,498 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>KOALA Coffee — Меню</title>
+
+  <!-- Шрифт и иконки -->
+  <link href="https://fonts.googleapis.com/css2?family=Raleway:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+
+  <style>
+    :root{
+      --bg: #faf7f2;
+      --panel: #ffffff;
+      --accent: #5b3c2c; /* кофейный тёмный */
+      --muted: #8b7a72;
+      --accent-2: #d4b499; /* светлая карамель */
+      --icon: #6f4e37; /* кофейная гамма для иконок */
+    }
+    [data-theme="dark"]{
+      --bg: #121212;
+      --panel: #1b1b1b;
+      --accent: #e6d6c8;
+      --muted: #b7a89e;
+      --accent-2: #8a6b52;
+      --icon: #c9a27f;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: 'Raleway', system-ui, -apple-system, 'Segoe UI', Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:var(--accent);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      padding-bottom:60px;
+    }
+
+    /* Header */
+    header{
+      background:linear-gradient(90deg,var(--accent) 0%, #704b37 100%);
+      color:white;
+      padding:14px 16px;
+      display:flex;
+      align-items:center;
+      gap:14px;
+      justify-content:space-between;
+      position:sticky;
+      top:0;
+      z-index:100;
+      box-shadow:0 6px 18px rgba(0,0,0,0.12);
+    }
+    .brand{display:flex;align-items:center;gap:12px}
+    .brand img{width:64px;height:64px;border-radius:12px;object-fit:cover;box-shadow:0 6px 14px rgba(0,0,0,0.15);cursor:pointer}
+    .brand h1{font-size:20px;margin:0;letter-spacing:1px}
+    .brand p{margin:0;font-size:12px;opacity:0.95}
+
+    /* Controls */
+    .controls{display:flex;gap:8px;align-items:center}
+    .btn{background:transparent;border:1px solid rgba(255,255,255,0.15);color:inherit;padding:8px 10px;border-radius:10px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+    .btn i{font-size:14px}
+
+    /* Main layout */
+    .wrap{max-width:1200px;margin:16px auto;padding:0 16px}
+    .topbar{display:flex;gap:16px;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap}
+
+    /* Search + filters */
+    .searchbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+    .searchbar input{padding:12px 14px;border-radius:12px;border:1px solid #eee;min-width:280px;background:var(--panel);color:var(--accent)}
+    .filters{display:flex;gap:8px;flex-wrap:wrap}
+    .filter{background:var(--panel);border-radius:999px;padding:8px 12px;border:1px solid #eee;cursor:pointer;font-size:14px}
+    .filter.active{background:var(--accent-2);color:#fff;border-color:transparent}
+
+    /* Grid */
+    .main{display:grid;grid-template-columns:1fr 360px;gap:20px}
+    @media (max-width:1000px){.main{grid-template-columns:1fr}}
+
+    /* Menu panel */
+    .panel{background:var(--panel);padding:18px;border-radius:14px;box-shadow:0 6px 18px rgba(0,0,0,0.06)}
+    .tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}
+    .tab-btn{background:transparent;border:none;padding:8px 12px;border-radius:12px;cursor:pointer;font-weight:600;display:flex;gap:8px;align-items:center}
+    .tab-btn i{color:var(--icon)}
+    .tab-btn.active{background:var(--accent-2);color:white}
+
+    .menu-list{display:grid;gap:8px}
+    .item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:10px;border:1px solid rgba(0,0,0,0.04)}
+    .item .left{display:flex;gap:12px;align-items:center}
+    .item .icon{width:46px;height:46px;border-radius:8px;background:linear-gradient(135deg,rgba(0,0,0,0.03),transparent);display:flex;align-items:center;justify-content:center;font-size:18px;color:var(--icon)}
+    .item h4{margin:0;font-size:15px}
+    .item p{margin:0;font-size:12px;color:var(--muted)}
+    .price{font-weight:700;color:var(--accent)}
+    .add{background:var(--accent);color:white;border:none;padding:8px 10px;border-radius:8px;cursor:pointer}
+
+    /* Right column */
+    .aside{position:sticky;top:110px}
+    .cart-list{display:flex;flex-direction:column;gap:8px}
+    .cart-item{display:flex;justify-content:space-between;align-items:center;padding:10px;border-radius:8px;border:1px dashed rgba(0,0,0,0.06)}
+    .total{display:flex;justify-content:space-between;font-weight:700;padding-top:8px}
+    .checkout{margin-top:10px;padding:12px;border-radius:12px;background:linear-gradient(90deg,var(--accent) 0%, #704b37 100%);color:white;border:none;width:100%;cursor:pointer}
+
+    /* Small widgets */
+    .widget{margin-top:14px;padding:12px;border-radius:12px;background:linear-gradient(180deg,rgba(0,0,0,0.02),transparent)}
+
+    /* Reviews */
+    .reviews{display:flex;flex-direction:column;gap:8px;max-height:200px;overflow:auto}
+    .review{padding:10px;border-radius:8px;background:rgba(0,0,0,0.03)}
+
+    /* Footer */
+    footer{max-width:1200px;margin:30px auto;padding:16px;color:var(--muted);font-size:13px}
+
+    /* little animation */
+    .fade-enter{animation:fadeIn .35s ease}
+    @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+    /* QR + map */
+    .qr{display:flex;justify-content:center}
+    iframe.map{width:100%;height:180px;border:0;border-radius:10px}
+
+    /* loyalty */
+    .stars{display:flex;gap:6px;align-items:center}
+    .star{font-size:18px;color:var(--muted)}
+    .star.active{color:gold}
+
+    /* helpers */
+    .muted{color:var(--muted);font-size:13px}
+
+    /* Mobile tweaks */
+    @media (max-width:600px){
+      .searchbar input{min-width:140px;width:100%}
+      header{padding:12px}
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <!-- Лого JPG, кликом можно заменить ссылку -->
+      <img src="178c0eaa-0f31-41d8-8ea7-499f1c19c2a5.jpg" alt="KOALA logo" id="site-logo">
+      <div>
+        <h1>KOALA Coffee</h1>
+        <p>уют. вкус. вдохновение</p>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="theme-toggle" title="Сменить тему"><i class="fa-regular fa-circle-half-stroke"></i></button>
+      <button class="btn" id="sound-toggle" title="Фоновые звуки"><i class="fa-solid fa-volume-high"></i></button>
+      <a class="btn" href="https://wa.me/87004555431" target="_blank" title="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
+      <a class="btn" href="https://www.instagram.com/koala_bestcoffee/" target="_blank" title="Instagram"><i class="fa-brands fa-instagram"></i></a>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="topbar">
+      <div class="searchbar">
+        <input id="search" placeholder="Поиск по меню — например 'бургер' или 'латте'" />
+        <div class="filters" id="filters">
+          <div class="filter active" data-filter="all">Все</div>
+          <div class="filter" data-filter="veg">Вегетарианское</div>
+          <div class="filter" data-filter="fitness">Фитнес</div>
+          <div class="filter" data-filter="under1000">До 1000₸</div>
+          <div class="filter" data-filter="hot">Горячее</div>
+        </div>
+      </div>
+
+      <div style="display:flex;gap:10px;align-items:center">
+        <div class="widget">
+          <strong>Совет дня:</strong>
+          <div id="tip" style="margin-top:6px;font-size:14px;color:var(--muted)"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="main">
+      <!-- Левая колонка — меню -->
+      <section class="panel">
+        <div class="tabs" id="tabs"></div>
+        <div id="menu" class="menu-list"></div>
+      </section>
+
+      <!-- Правая колонка — корзина, отзывы -->
+      <aside class="aside">
+        <div class="panel">
+          <h3>Корзина</h3>
+          <div class="cart-list" id="cart"></div>
+          <div class="total"><span>Итого</span><span id="total">0₸</span></div>
+          <button class="checkout" id="checkout">Оформить заказ</button>
+        </div>
+
+        <div class="widget">
+          <h4>Отзывы гостей</h4>
+          <div class="reviews" id="reviews"></div>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <input id="review-input" placeholder="Оставьте отзыв (макс 200 символов)" style="flex:1;padding:8px;border-radius:8px;border:1px solid #eee" />
+            <button class="btn" id="add-review">Добавить</button>
+          </div>
+        </div>
+
+    <footer>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+        <div>© KOALA Coffee • Все права защищены</div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <a href="https://wa.me/87004555431" class="btn" id="share-wa" target="_blank"><i class="fa-brands fa-whatsapp"></i> WhatsApp</a>
+          <a href="https://www.instagram.com/koala_bestcoffee/" class="btn" id="share-ig" target="_blank"><i class="fa-brands fa-instagram"></i> Instagram</a>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <!-- Небольшая фоновая музыка (при желании замените src) -->
+  <audio id="bg-audio" loop>
+    <source src="scientific-journey_634.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    /***** Полное меню (id, категория, имя, цена, теги, icon) *****/
+    const MENU = [
+      // Салаты
+      {id:1,cat:'Салаты',name:'Салат премиум Фудс',price:'1500',tags:['premium'],icon:'fa-leaf'},
+      {id:2,cat:'Салаты',name:'Салат мини Фудс',price:'800',tags:['mini'],icon:'fa-leaf'},
+      {id:3,cat:'Салаты',name:'Салат фитнес',price:'1500',tags:['fitness','veg'],icon:'fa-seedling'},
+      {id:4,cat:'Салаты',name:'Салат ИП стандарт',price:'800',tags:[],icon:'fa-leaf'},
+      {id:5,cat:'Салаты',name:'Салат тести',price:'1300',tags:[],icon:'fa-leaf'},
+      {id:6,cat:'Салаты',name:'Салат с тунцом',price:'1200',tags:[],icon:'fa-fish'},
+      {id:7,cat:'Салаты',name:'Салат премиум тести',price:'1300',tags:[],icon:'fa-bowl-food'},
+      {id:8,cat:'Салаты',name:'Салат тести мини',price:'900/1300',tags:[],icon:'fa-leaf'},
+      {id:9,cat:'Салаты',name:'Салат фудс семга',price:'1800',tags:[],icon:'fa-fish'},
+
+      // Супы и горячее
+      {id:10,cat:'Супы',name:'Суп Тэсти',price:'900',tags:['hot'],icon:'fa-bowl-food'},
+      {id:11,cat:'Супы',name:'Суп фитнес',price:'900',tags:['hot','fitness'],icon:'fa-bowl-food'},
+      {id:12,cat:'Супы',name:'Суп ИП',price:'900',tags:['hot'],icon:'fa-bowl-food'},
+      {id:13,cat:'Супы',name:'Том ям',price:'1600',tags:['hot'],icon:'fa-pepper-hot'},
+      {id:14,cat:'Супы',name:'Рамен 0.5',price:'1600',tags:['hot'],icon:'fa-bowl-food'},
+      {id:15,cat:'Супы',name:'Рамен 0.3 нонгшим',price:'1300',tags:['hot'],icon:'fa-bowl-food'},
+      {id:16,cat:'Супы',name:'Рамен маленький',price:'850',tags:['hot'],icon:'fa-bowl-food'},
+      {id:17,cat:'Супы',name:'Каша (разные варианты)',price:'850–1200',tags:['hot','breakfast'],icon:'fa-mug-saucer'},
+
+      // Сэндвичи, бургеры и закуски
+      {id:18,cat:'Сэндвичи',name:'Сэндвич с колбасой',price:'1050',tags:[],icon:'fa-bread-slice'},
+      {id:19,cat:'Сэндвичи',name:'Клаб-сэндвич Фудс',price:'1500',tags:[],icon:'fa-bread-slice'},
+      {id:20,cat:'Сэндвичи',name:'Клаб-сэндвич с говядиной',price:'990',tags:[],icon:'fa-drumstick-bite'},
+      {id:21,cat:'Сэндвичи',name:'Хот-дог',price:'900/1600',tags:[],icon:'fa-hotdog'},
+      {id:22,cat:'Сэндвичи',name:'Бургер Фудс',price:'1600',tags:[],icon:'fa-burger'},
+      {id:23,cat:'Сэндвичи',name:'Бургер Тэсти',price:'950',tags:[],icon:'fa-burger'},
+      {id:24,cat:'Сэндвичи',name:'Бургер (классический)',price:'1500',tags:[],icon:'fa-burger'},
+      {id:25,cat:'Сэндвичи',name:'Панини (разные)',price:'990–1090',tags:[],icon:'fa-bread-slice'},
+      {id:26,cat:'Сэндвичи',name:'Чиабатта',price:'990/1090',tags:[],icon:'fa-bread-slice'},
+      {id:27,cat:'Сэндвичи',name:'Чиабатта с семгой',price:'1190',tags:[],icon:'fa-fish'},
+      {id:28,cat:'Сэндвичи',name:'Злаковый сэндвич',price:'1300',tags:[],icon:'fa-seedling'},
+      {id:29,cat:'Сэндвичи',name:'Онигири (разные)',price:'650–1200',tags:[],icon:'fa-bowl-rice'},
+      {id:30,cat:'Сэндвичи',name:'Круассан с курицей/индейкой',price:'900–990',tags:[],icon:'fa-croissant'},
+      {id:31,cat:'Сэндвичи',name:'Круассан с семгой',price:'1090–1190',tags:[],icon:'fa-croissant'},
+
+      // Обеды и завтраки
+      {id:32,cat:'Обеды',name:'Завтрак Фудс',price:'1500',tags:['breakfast'],icon:'fa-egg'},
+      {id:33,cat:'Обеды',name:'Завтрак Азия',price:'1200',tags:['breakfast'],icon:'fa-bowl-food'},
+      {id:34,cat:'Обеды',name:'Завтрак Олжас',price:'990',tags:['breakfast'],icon:'fa-egg'},
+      {id:35,cat:'Обеды',name:'Завтрак семга Олжас',price:'1250',tags:['breakfast'],icon:'fa-fish'},
+      {id:36,cat:'Обеды',name:'Обед премиум Фудс',price:'2000',tags:[],icon:'fa-utensils'},
+      {id:37,cat:'Обеды',name:'Обеды Фитнес фуд',price:'1800',tags:['fitness'],icon:'fa-dumbbell'},
+      {id:38,cat:'Обеды',name:'Обеды Фудс',price:'1500–1550',tags:[],icon:'fa-utensils'},
+      {id:39,cat:'Обеды',name:'Обеды Тэсти',price:'1490',tags:[],icon:'fa-utensils'},
+      {id:40,cat:'Обеды',name:'Азия обеды +',price:'1890',tags:[],icon:'fa-bowl-food'},
+      {id:41,cat:'Обеды',name:'Обед Азия',price:'1890',tags:[],icon:'fa-bowl-food'},
+
+      // Боулы
+      {id:42,cat:'Боулы',name:'Боул с ягодами',price:'1500',tags:[],icon:'fa-seedling'},
+      {id:43,cat:'Боулы',name:'Боул / Пибимпаб',price:'1500–1600',tags:[],icon:'fa-bowl-food'},
+      {id:44,cat:'Боулы',name:'Творожный боул',price:'1600',tags:[],icon:'fa-cheese'},
+
+      // Выпечка и закуски
+      {id:45,cat:'Выпечка',name:'Самса (говядина / курица)',price:'450',tags:[],icon:'fa-pie-chart'},
+      {id:46,cat:'Выпечка',name:'Сосиски в тесте',price:'400',tags:[],icon:'fa-hotdog'},
+      {id:47,cat:'Выпечка',name:'Мини чебуреки',price:'700',tags:[],icon:'fa-cookie-bite'},
+      {id:48,cat:'Выпечка',name:'Пережки/пирожки жареные',price:'360–380',tags:[],icon:'fa-pie-chart'},
+      {id:49,cat:'Выпечка',name:'Блины / Блины с курицей / Фитнес-блины',price:'850',tags:['breakfast'],icon:'fa-egg'},
+      {id:50,cat:'Выпечка',name:'Слойка с яблоками',price:'500',tags:[],icon:'fa-apple-whole'},
+      {id:51,cat:'Выпечка',name:'Слойка с творогом',price:'1300',tags:[],icon:'fa-cheese'},
+      {id:52,cat:'Выпечка',name:'Ватрушки',price:'450–480',tags:[],icon:'fa-cookie'},
+      {id:53,cat:'Выпечка',name:'Круассаны (разные)',price:'900–1190',tags:[],icon:'fa-croissant'},
+      {id:54,cat:'Выпечка',name:'Мини пирог',price:'600',tags:[],icon:'fa-pie-chart'},
+
+      // Десерты
+      {id:55,cat:'Десерты',name:'Чизкейк (испанский / творожный)',price:'800–1250',tags:['sweet'],icon:'fa-cake-candles'},
+      {id:56,cat:'Десерты',name:'Тирамису',price:'1000',tags:['sweet'],icon:'fa-cake-candles'},
+      {id:57,cat:'Десерты',name:'Медовик',price:'1200',tags:['sweet'],icon:'fa-cake-candles'},
+      {id:58,cat:'Десерты',name:'Тортики Олжас',price:'1200',tags:['sweet'],icon:'fa-cake-candles'},
+      {id:59,cat:'Десерты',name:'Трайфл (разные)',price:'1200–1250',tags:['sweet'],icon:'fa-cake-candles'},
+      {id:60,cat:'Десерты',name:'Фисташковый рулет',price:'1250',tags:['sweet'],icon:'fa-cookie'},
+      {id:61,cat:'Десерты',name:'Синнабон',price:'900',tags:['sweet'],icon:'fa-cookie'},
+      {id:62,cat:'Десерты',name:'Баннофи пай',price:'850',tags:['sweet'],icon:'fa-pie-chart'},
+      {id:63,cat:'Десерты',name:'Вупи пай',price:'1200–1250',tags:['sweet'],icon:'fa-cookie'},
+      {id:64,cat:'Десерты',name:'Фруктовая корзина',price:'600',tags:[],icon:'fa-apple-whole'},
+      {id:65,cat:'Десерты',name:'Творожная корзина',price:'890',tags:[],icon:'fa-cheese'},
+      {id:66,cat:'Десерты',name:'Сырники',price:'900',tags:[],icon:'fa-cheese'},
+      {id:67,cat:'Десерты',name:'Донат с печеньем',price:'700',tags:[],icon:'fa-donut'},
+      {id:68,cat:'Десерты',name:'Макаронс (мини / большие)',price:'920–1490',tags:[],icon:'fa-cookie'},
+      {id:69,cat:'Десерты',name:'Моти',price:'990',tags:[],icon:'fa-cookie'},
+      {id:70,cat:'Десерты',name:'Мороженое (разные)',price:'550–1100',tags:[],icon:'fa-ice-cream'},
+
+      // Напитки холодные
+      {id:71,cat:'Напитки',name:'Морс',price:'500',tags:['cold'],icon:'fa-wine-bottle'},
+      {id:72,cat:'Напитки',name:'Кола / Спрайт / Фанта',price:'500–550',tags:['cold'],icon:'fa-bottle-water'},
+      {id:73,cat:'Напитки',name:'Самал су',price:'400',tags:['cold'],icon:'fa-water'},
+      {id:74,cat:'Напитки',name:'Тассай энерджи',price:'750',tags:['cold'],icon:'fa-bolt'},
+      {id:75,cat:'Напитки',name:'Лимонад',price:'1090',tags:['cold'],icon:'fa-wine-glass'},
+      {id:76,cat:'Напитки',name:'Ягодный лимонад',price:'1090',tags:['cold'],icon:'fa-wine-glass'},
+      {id:77,cat:'Напитки',name:'Мохито',price:'700–1090',tags:['cold'],icon:'fa-mug-saucer'},
+      {id:78,cat:'Напитки',name:'Айс Латте / Айс Капучино',price:'1290',tags:['cold'],icon:'fa-mug-saucer'},
+      {id:79,cat:'Напитки',name:'Бабл ти',price:'1190',tags:['cold'],icon:'fa-mug-saucer'},
+      {id:80,cat:'Напитки',name:'RICH сок',price:'650',tags:['cold'],icon:'fa-wine-bottle'},
+      {id:81,cat:'Напитки',name:'Облепиха / Имбирь',price:'1090',tags:['cold'],icon:'fa-wine-glass'},
+      {id:82,cat:'Напитки',name:'Фрапучино',price:'1490–1590',tags:['cold'],icon:'fa-mug-saucer'},
+      {id:83,cat:'Напитки',name:'Молочные коктейли (банан, клубника, ягодный)',price:'1390',tags:['cold'],icon:'fa-blender'},
+
+      // Снеки
+      {id:84,cat:'Снеки',name:'Чипсы Lays',price:'850–1100',tags:['snack'],icon:'fa-cookie-bite'},
+      {id:85,cat:'Снеки',name:'Орехи / арахис жареный',price:'400',tags:['snack'],icon:'fa-seedling'},
+      {id:86,cat:'Снеки',name:'Курт',price:'100–400',tags:['snack'],icon:'fa-cheese'},
+      {id:87,cat:'Снеки',name:'Шоколадки (сникерс, твикс, кит кат, баунти, м&м, альбени, киндер, орео)',price:'500–750',tags:['snack'],icon:'fa-bars-staggered'}
+    ];
+
+    /* Инициализация элементов */
+    const tabsEl = document.getElementById('tabs');
+    const menuEl = document.getElementById('menu');
+    const searchInput = document.getElementById('search');
+    const cartEl = document.getElementById('cart');
+    const totalEl = document.getElementById('total');
+    const tipEl = document.getElementById('tip');
+    const reviewsEl = document.getElementById('reviews');
+    const reviewInput = document.getElementById('review-input');
+    const qrImg = document.getElementById('qr-img');
+    const starsEl = document.getElementById('stars');
+    const starCountEl = document.getElementById('star-count');
+
+    let CART = [];
+    let currentTab = null;
+    let currentFilter = 'all';
+
+    /* Tabs из категорий меню */
+    const categories = Array.from(new Set(MENU.map(i=>i.cat)));
+    categories.forEach((c,i)=>{
+      const btn = document.createElement('button');
+      btn.className = 'tab-btn' + (i===0? ' active':'');
+      const icon = MENU.find(m=>m.cat===c)?.icon || 'fa-utensils';
+      btn.innerHTML = `<i class='fa-solid ${icon}'></i> ${c}`;
+      btn.onclick = ()=>{openTab(c, btn)};
+      tabsEl.appendChild(btn);
+      if(i===0) currentTab=c;
+    });
+
+    function openTab(cat, btn){
+      document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      currentTab = cat;
+      renderMenu();
+      menuEl.classList.remove('fade-enter'); void menuEl.offsetWidth; menuEl.classList.add('fade-enter');
+    }
+
+    /* Рендер меню с иконками, фильтрами и поиском */
+    function renderMenu(){
+      const q = searchInput.value.trim().toLowerCase();
+      menuEl.innerHTML = '';
+      const items = MENU.filter(it=>it.cat===currentTab)
+        .filter(it=> currentFilter==='all' ? true : (currentFilter==='under1000' ? Number(String(it.price).split('–')[0].split('/')[0].replace(/\D/g,'') )<=1000 : it.tags.includes(currentFilter) ))
+        .filter(it=> q ? it.name.toLowerCase().includes(q) : true);
+
+      if(items.length===0){ menuEl.innerHTML = '<div style="padding:18px;color:var(--muted)">Ничего не найдено</div>'; return; }
+
+      items.forEach(it=>{
+        const div = document.createElement('div'); div.className='item';
+        div.innerHTML = `
+          <div class="left">
+            <div class="icon"><i class="fa-solid ${it.icon}"></i></div>
+            <div>
+              <h4>${it.name}</h4>
+              <p class="muted">${it.cat}</p>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <div class="price">${it.price}₸</div>
+            <button class="add" data-id="${it.id}">Добавить</button>
+          </div>
+        `;
+        menuEl.appendChild(div);
+      });
+
+      document.querySelectorAll('.add').forEach(b=>b.onclick = ()=>{ addToCart(Number(b.dataset.id)); });
+    }
+
+    /* Search & filters */
+    searchInput.addEventListener('input', ()=> renderMenu());
+    document.querySelectorAll('.filter').forEach(f=>{
+      f.addEventListener('click', ()=>{
+        document.querySelectorAll('.filter').forEach(x=>x.classList.remove('active'));
+        f.classList.add('active');
+        currentFilter = f.dataset.filter;
+        renderMenu();
+      });
+    });
+
+    /* Cart */
+    function parsePriceToNumber(p){
+      // Берём первую цифру из диапазона или варианта вида "900/1300"
+      const first = String(p).split('–')[0].split('/')[0];
+      const n = Number(first.replace(/\D/g,''));
+      return isNaN(n) ? 0 : n;
+    }
+
+    function addToCart(id){
+      const item = MENU.find(m=>m.id===id);
+      const found = CART.find(c=>c.id===id);
+      if(found) found.q++; else CART.push({id:item.id,name:item.name,price:item.price,q:1});
+      renderCart();
+    }
+    function renderCart(){
+      cartEl.innerHTML = '';
+      let total = 0;
+      CART.forEach(ci=>{
+        total += parsePriceToNumber(ci.price) * ci.q;
+        const el = document.createElement('div'); el.className='cart-item';
+        el.innerHTML = `<div>${ci.name} <div style='font-size:12px;color:var(--muted)'>x${ci.q}</div></div><div style='display:flex;gap:8px;align-items:center'><div>${ci.price}₸</div><button class='btn small' data-id='${ci.id}' data-action='inc'>+</button><button class='btn small' data-id='${ci.id}' data-action='dec'>−</button></div>`;
+        cartEl.appendChild(el);
+      });
+      totalEl.textContent = (total? total + '₸' : '0₸');
+
+      document.querySelectorAll('.btn.small').forEach(b=>b.onclick = ()=>{
+        const id = Number(b.dataset.id); const action = b.dataset.action;
+        const item = CART.find(x=>x.id===id);
+        if(action==='inc') item.q++; else item.q = Math.max(0,item.q-1);
+        CART = CART.filter(x=>x.q>0);
+        renderCart();
+      });
+    }
+
+    document.getElementById('checkout').addEventListener('click', ()=>{
+      if(CART.length===0){alert('Ваша корзина пуста');return}
+      let text = 'Заказ%20из%20KOALA%0A';
+      CART.forEach(i=>{text += encodeURIComponent(`${i.name} x${i.q} — ${i.price}₸`) + '%0A';});
+      text += encodeURIComponent('Итого: ' + totalEl.textContent) ;
+      window.open('https://wa.me/87004555431?text=' + text, '_blank');
+    });
+
+    /* Tips — случайный совет при каждой загрузке */
+    const TIPS = [
+      "Улыбайся – кофе становится вкуснее!",
+      "Добавь к кофе десерт – день будет слаще.",
+      " Лёгкий салат в обед – больше энергии вечером.",
+      " Пей больше воды, даже в кофейне.",
+      " Попробуй что-то новое из меню сегодня!",
+      " Кофе и книга – лучший дуэт.",
+      "Сделай паузу – насладись моментом с чашкой кофе.",
+      "Включи музыку — настроение взлетит.",
+      "Кофе и шоколад – идеальное настроение.",
+      "😴 Устал? Латте зарядит лучше, чем дремота."
+    ];
+    function showTip(){ tipEl.textContent = TIPS[Math.floor(Math.random()*TIPS.length)]; }
+
+    /* Reviews */
+    let REVIEWS = [ {text:'Очень уютно, отличный латте!'}, {text:'Понравился боул — свежо и красиво'} ];
+    function renderReviews(){ reviewsEl.innerHTML = ''; REVIEWS.slice().reverse().forEach(r=>{ const d = document.createElement('div'); d.className='review'; d.textContent = r.text; reviewsEl.appendChild(d); }); }
+    document.getElementById('add-review').addEventListener('click', ()=>{ const v = reviewInput.value.trim(); if(!v) return; if(v.length>200){alert('Слишком длинный отзыв');return} REVIEWS.push({text:v}); reviewInput.value=''; renderReviews(); });
+
+    /* Audio toggle */
+    const audio = document.getElementById('bg-audio');
+    const soundToggle = document.getElementById('sound-toggle');
+    let soundOn = false;
+    soundToggle.addEventListener('click', ()=>{
+      soundOn = !soundOn;
+      if(soundOn){ audio.play().catch(()=>{}); soundToggle.classList.add('active'); soundToggle.innerHTML = '<i class="fa-solid fa-volume-high"></i>'; }
+      else { audio.pause(); soundToggle.innerHTML = '<i class="fa-solid fa-volume-xmark"></i>'; }
+    });
+
+    /* Theme toggle */
+    const themeToggle = document.getElementById('theme-toggle');
+    function setTheme(t){ document.documentElement.setAttribute('data-theme', t); localStorage.setItem('koala-theme', t); }
+    const saved = localStorage.getItem('koala-theme') || 'light';
+    setTheme(saved);
+    themeToggle.addEventListener('click', ()=>{ const now = document.documentElement.getAttribute('data-theme')==='dark' ? 'light' : 'dark'; setTheme(now); });
+
+    /* Logo change on click */
+    document.getElementById('site-logo').addEventListener('click', ()=>{ const url = prompt('Вставьте URL вашей картинки логотипа (JPG/PNG)'); if(url) document.getElementById('site-logo').src = url; });
+
+    /* Share buttons */
+    document.getElementById('share-wa').addEventListener('click', (e)=>{ /* остаётся просто ссылка */ });
+    document.getElementById('share-ig').addEventListener('click', (e)=>{ /* остаётся просто ссылка */ });
+
+    /* Accessibility */
+    searchInput.addEventListener('keydown', (e)=>{ if(e.key==='Enter'){ const firstAdd = document.querySelector('.add'); if(firstAdd) firstAdd.focus(); } });
+
+    /* Init */
+    showTip(); renderReviews(); renderStars(); generateQR(); renderMenu();
+  </script>
+</body>
+</html>
